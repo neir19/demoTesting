@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'net.serenity-bdd.serenity-gradle-plugin' version '3.9.8'
+}
+
+group = 'com.demo.testim'
+version = '1.0-SNAPSHOT'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'net.serenity-bdd:serenity-core:3.9.8'
+    implementation 'net.serenity-bdd:serenity-screenplay:3.9.8'
+    implementation 'net.serenity-bdd:serenity-screenplay-webdriver:3.9.8'
+    implementation 'net.serenity-bdd:serenity-cucumber:3.9.8'
+    implementation 'net.serenity-bdd:serenity-ensure:3.9.8'
+    implementation 'net.serenity-bdd:serenity-reports:3.9.8'
+
+    implementation 'org.seleniumhq.selenium:selenium-java:4.44.0'
+    implementation 'io.github.bonigarcia:webdrivermanager:6.3.4'
+
+    testImplementation 'junit:junit:4.13.2'
+    testRuntimeOnly 'org.junit.vintage:junit-vintage-engine:5.10.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.0'
+}
+
+configurations.all {
+    resolutionStrategy {
+        force 'org.seleniumhq.selenium:selenium-java:4.44.0'
+        force 'org.seleniumhq.selenium:selenium-api:4.44.0'
+        force 'org.seleniumhq.selenium:selenium-chrome-driver:4.44.0'
+        force 'org.seleniumhq.selenium:selenium-remote-driver:4.44.0'
+        force 'org.seleniumhq.selenium:selenium-support:4.44.0'
+        force 'org.seleniumhq.selenium:selenium-manager:4.44.0'
+        force 'io.github.bonigarcia:webdrivermanager:6.3.4'
+    }
+}
+
+test {
+    useJUnitPlatform()
+    systemProperties System.getProperties()
+    maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
+    forkEvery = 1
+}
+
+serenity {
+    reports = ["html", "json", "summary"]
+}
+
+tasks.withType(JavaCompile) {
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-parameters']
+}
+
+tasks.withType(Test) {
+    systemProperty "serenity.outputDirectory", file("$buildDir/reports/serenity").absolutePath
+}
+
+gradle.startParameter.continueOnFailure = true
